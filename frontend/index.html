@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CyMind Mini-Sentinel | محلل المخاطر الرقمية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Reset & Base ──────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --blue:   #254785;
+      --lav:    #C088CA;
+      --bg:     #F8F9FC;
+      --border: #E2E8F0;
+      --text:   #1E293B;
+      --muted:  #64748B;
+      --green:  #16A34A;
+      --orange: #EA580C;
+      --red:    #DC2626;
+      --radius: 12px;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.65;
+    }
+
+    /* ── Header ───────────────────────────────────────────── */
+    header {
+      background: var(--blue);
+      color: #fff;
+      padding: 18px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255,255,255,.12);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 1.25rem;
+      letter-spacing: .3px;
+    }
+    .logo .icon {
+      width: 38px; height: 38px;
+      background: var(--lav);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem;
+    }
+    .live-badge {
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,.1);
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: .8rem;
+    }
+    .live-dot {
+      width: 9px; height: 9px;
+      background: #4ade80;
+      border-radius: 50%;
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      0%   { opacity: 1; box-shadow: 0 0 0 0 rgba(74,222,128,.6); }
+      70%  { opacity: .6; box-shadow: 0 0 0 8px rgba(74,222,128,0); }
+      100% { opacity: 1; box-shadow: 0 0 0 0 rgba(74,222,128,0); }
+    }
+
+    /* ── Stats bar ────────────────────────────────────────── */
+    .stats-bar {
+      display: flex;
+      gap: 16px;
+      padding: 12px 32px;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      font-size: .82rem;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+    .stat-item { display: flex; gap: 6px; align-items: center; }
+    .stat-item span:first-child { color: var(--muted); }
+    .stat-item b { color: var(--text); font-weight: 600; }
+
+    /* ── Main container ───────────────────────────────────── */
+    main {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 28px 24px 60px;
+    }
+
+    /* ── Input card ───────────────────────────────────────── */
+    .card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+    .input-section { margin-bottom: 24px; }
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--blue);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    textarea {
+      width: 100%;
+      min-height: 140px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-family: inherit;
+      font-size: .95rem;
+      resize: vertical;
+      outline: none;
+      transition: border-color .2s;
+    }
+    textarea:focus { border-color: var(--blue); }
+
+    /* ── Example buttons ──────────────────────────────────── */
+    .examples {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+    .ex-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-family: inherit;
+      font-size: .82rem;
+      cursor: pointer;
+      transition: all .18s;
+      color: var(--text);
+    }
+    .ex-btn:hover { border-color: var(--blue); color: var(--blue); background: #EEF2FF; }
+
+    /* ── Analyze button ───────────────────────────────────── */
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 18px;
+    }
+    #analyzeBtn {
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 28px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .2s;
+      display: flex; align-items: center; gap: 8px;
+    }
+    #analyzeBtn:hover { background: #1a3568; }
+    #analyzeBtn:disabled { opacity: .5; cursor: not-allowed; }
+    .loading {
+      display: none;
+      width: 18px; height: 18px;
+      border: 2px solid #fff;
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Results section ──────────────────────────────────── */
+    #results {
+      display: none;
+      margin-top: 28px;
+    }
+    .results-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .results-title { font-size: 1.1rem; font-weight: 700; color: var(--blue); }
+
+    /* Split screen */
+    .split {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 860px) { .split { grid-template-columns: 1fr; } }
+
+    /* Risk Gauge card */
+    .gauge-card {
+      text-align: center;
+      padding: 28px 20px;
+    }
+    .gauge-wrapper {
+      position: relative;
+      width: 200px; height: 200px;
+      margin: 0 auto 18px;
+    }
+    .gauge-svg { transform: rotate(-90deg); }
+    .gauge-bg { fill: none; stroke: var(--border); stroke-width: 14; }
+    .gauge-fill {
+      fill: none; stroke-width: 14;
+      stroke-linecap: round;
+      transition: stroke-dashoffset .9s cubic-bezier(.4,0,.2,1), stroke .5s;
+    }
+    .gauge-center {
+      position: absolute;
+      inset: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 4px;
+    }
+    .gauge-score { font-size: 2.6rem; font-weight: 900; line-height: 1; }
+    .gauge-label { font-size: .75rem; color: var(--muted); }
+    .classification-badge {
+      display: inline-block;
+      padding: 6px 20px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 14px;
+      transition: all .4s;
+    }
+    .badge-safe      { background: #DCFCE7; color: #15803D; }
+    .badge-suspicious{ background: #FFF7ED; color: #9A3412; }
+    .badge-dangerous { background: #FEE2E2; color: #991B1B; }
+
+    .gauge-meta {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      font-size: .78rem;
+      color: var(--muted);
+    }
+    .gauge-meta b { color: var(--text); display: block; font-size: .95rem; }
+
+    /* Summary */
+    .summary-card {
+      padding: 20px 24px;
+      margin-bottom: 20px;
+    }
+    .summary-text { font-size: .9rem; color: var(--muted); line-height: 1.7; }
+
+    /* Indicators list */
+    .indicators-card {}
+    .indicator-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .indicator-item:last-child { border-bottom: none; }
+    .sev-dot {
+      width: 11px; height: 11px;
+      border-radius: 50%;
+      margin-top: 6px;
+      flex-shrink: 0;
+    }
+    .sev-low       { background: var(--green); }
+    .sev-medium    { background: #F59E0B; }
+    .sev-high      { background: var(--orange); }
+    .sev-critical  { background: var(--red); }
+    .ind-body { flex: 1; }
+    .ind-name { font-weight: 700; font-size: .93rem; margin-bottom: 3px; }
+    .ind-desc { font-size: .82rem; color: var(--muted); line-height: 1.6; }
+    .ind-sev-label {
+      font-size: .7rem;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-right: 8px;
+      font-weight: 600;
+      vertical-align: middle;
+    }
+    .label-low      { background: #DCFCE7; color: #15803D; }
+    .label-medium   { background: #FEF3C7; color: #92400E; }
+    .label-high     { background: #FFEDD5; color: #9A3412; }
+    .label-critical { background: #FEE2E2; color: #991B1B; }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    /* ── Footer ──────────────────────────────────────────── */
+    footer {
+      text-align: center;
+      padding: 18px;
+      font-size: .75rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="icon">🛡️</div>
+    <div>
+      CyMind Mini-Sentinel
+      <div style="font-size:.7rem;font-weight:400;opacity:.85;">نظام فوري لتحليل المخاطر الرقمية</div>
+    </div>
+  </div>
+  <div class="live-badge">
+    <div class="live-dot"></div>
+    <span>SYSTEM LIVE</span>
+  </div>
+</header>
+
+<div class="stats-bar">
+  <div class="stat-item">📊 <span>التحليلات:</span> <b id="s-analyses">0</b></div>
+  <div class="stat-item">⚠️ <span>مشبوهات:</span> <b id="s-threats">0</b></div>
+  <div class="stat-item">⏱️ <span>زمن الاستجابة:</span> <b id="s-latency">—</b></div>
+  <div class="stat-item">🕐 <span>التوقيت:</span> <b id="s-time">—</b></div>
+</div>
+
+<main>
+
+  <!-- Input card -->
+  <div class="card input-section">
+    <div class="section-title">📥 أدخل النص أو الرابط للفحص</div>
+    <textarea id="inputText" placeholder="الصق هنا الرسالة المشبوهة أو الرابط... (عربي / إنجليزي)"></textarea>
+
+    <div class="examples">
+      <button class="ex-btn" onclick="fillExample('iraq')">🇮🇶 رسالة احتيال عراقية/خليجية</button>
+      <button class="ex-btn" onclick="fillExample('link')">🔗 رابط مشبوه</button>
+      <button class="ex-btn" onclick="fillExample('safe')">✅ رسالة طبيعية</button>
+    </div>
+
+    <div class="actions">
+      <button id="analyzeBtn" onclick="runAnalysis()">
+        <div class="loading" id="spinner"></div>
+        <span id="btnLabel">🔍 تحليل فوري</span>
+      </button>
+      <span id="charCount" style="font-size:.8rem;color:var(--muted);"></span>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div id="results">
+    <div class="results-header">
+      <div class="results-title">📋 تقرير التحليل</div>
+    </div>
+
+    <div class="split">
+      <!-- Left: Risk Gauge -->
+      <div>
+        <div class="card gauge-card">
+          <div class="gauge-wrapper">
+            <svg class="gauge-svg" width="200" height="200" viewBox="0 0 200 200">
+              <circle class="gauge-bg"  cx="100" cy="100" r="84" />
+              <circle id="gaugeFill" class="gauge-fill" cx="100" cy="100" r="84"
+                stroke="#16A34A"
+                stroke-dasharray="527.79"
+                stroke-dashoffset="527.79" />
+            </svg>
+            <div class="gauge-center">
+              <div class="gauge-score" id="gScore">0</div>
+              <div class="gauge-label">درجة الخطر</div>
+            </div>
+          </div>
+          <div class="classification-badge badge-safe" id="classBadge">آمن</div>
+
+          <div class="gauge-meta">
+            <div>🔢 المؤشرات<b id="mIndicators">0</b></div>
+            <div>⏱️ زمن التحليل<b id="mMs">—</b></div>
+            <div>🎯 الثقة<b id="mConf">—</b></div>
+            <div>🏷️ التصنيف<b id="mClass">—</b></div>
+          </div>
+        </div>
+
+        <div class="card summary-card" id="summaryCard" style="display:none;">
+          <div class="section-title">💡 ملخص النتيجة</div>
+          <div class="summary-text" id="summaryText"></div>
+        </div>
+      </div>
+
+      <!-- Right: Indicators -->
+      <div class="card indicators-card">
+        <div class="section-title">🔎 المؤشرات المكتشفة</div>
+        <div id="indicatorsList">
+          <div class="empty-state">لا توجد نتائج بعد — أدخل نصاً واضغط تحليل</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  CyMind Mini-Sentinel v1.0.0 | 100% Offline — لا اتصال خارجي | ⚡ Built for Demo
+</footer>
+
+<script>
+  const EXAMPLES = {
+    iraq: "تنبيه عاجل من مصرف الرافدين! حسابك البنكي تعرض لمحاولة اختراق. لتحديث بياناتك وتجنب تجميد الحساب اضغط هنا: http://iraq-bank-secure.tk/update. الرجاء ادخال رقم بطاقة الصراف ورمز OTP خلال ساعات.",
+    link: "رابط مختصر مشبوه: http://bit.ly/3xYzAbc/free-bonus-verify-account. ملاحظة: الرابط لا يستخدم HTTPS ويحتوي كلمات مثل verify و bonus و account.",
+    safe: "مرحباً، نود إعلامكم أن موعد اجتماع الفريق القادم سيكون يوم الخميس الساعة 10 صباحاً في قاعة المؤتمرات. نرجو الحضور في الوقت المحدد. مع تحيات إدارة الموارد البشرية.",
+  };
+
+  const CIRC = 2 * Math.PI * 84; // 527.79
+
+  function fillExample(key) {
+    document.getElementById('inputText').value = EXAMPLES[key];
+    document.getElementById('charCount').textContent = EXAMPLES[key].length + ' حرف';
+  }
+
+  document.getElementById('inputText').addEventListener('input', function() {
+    document.getElementById('charCount').textContent = this.value.length + ' حرف';
+  });
+
+  function sevClass(s) { return s === 'critical' ? 'sev-critical' : s === 'high' ? 'sev-high' : s === 'medium' ? 'sev-medium' : 'sev-low'; }
+  function labelClass(s){ return s === 'critical' ? 'label-critical' : s === 'high' ? 'label-high' : s === 'medium' ? 'label-medium' : 'label-low'; }
+  function sevAr(s) { return { critical: 'حرج', high: 'عالي', medium: 'متوسط', low: 'منخفض' }[s] || s; }
+
+  function setGauge(score) {
+    const offset = CIRC - (score / 100) * CIRC;
+    const fill = document.getElementById('gaugeFill');
+    let color;
+    if (score < 25)      color = '#16A34A';
+    else if (score < 55) color = '#F59E0B';
+    else                 color = '#DC2626';
+    fill.style.stroke = color;
+    // Trigger reflow
+    fill.getBoundingClientRect();
+    fill.style.strokeDashoffset = offset;
+    document.getElementById('gScore').style.color = color;
+    document.getElementById('gScore').textContent = Math.round(score);
+
+    const badge = document.getElementById('classBadge');
+    let cls, label;
+    if (score < 25)      { cls = 'badge-safe';       label = '✅ آمن'; }
+    else if (score < 55) { cls = 'badge-suspicious'; label = '⚠️ مشبوه'; }
+    else                 { cls = 'badge-dangerous';  label = '🔴 خطير'; }
+    badge.className = 'classification-badge ' + cls;
+    badge.textContent = label;
+  }
+
+  async function runAnalysis() {
+    const text = document.getElementById('inputText').value.trim();
+    if (!text) { alert('الرجاء إدخال نص أو رابط'); return; }
+
+    const btn = document.getElementById('analyzeBtn');
+    const spinner = document.getElementById('spinner');
+    const btnLabel = document.getElementById('btnLabel');
+    btn.disabled = true;
+    spinner.style.display = 'block';
+    btnLabel.textContent = 'جارٍ التحليل...';
+
+    try {
+      const t0 = performance.now();
+      const res = await fetch('/api/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text }),
+      });
+      const data = await res.json();
+      const elapsed = performance.now() - t0;
+
+      // Show results
+      document.getElementById('results').style.display = 'block';
+      setGauge(data.overall_score);
+
+      document.getElementById('mIndicators').textContent = data.indicator_count;
+      document.getElementById('mMs').textContent = data.analysis_ms + ' ms';
+      document.getElementById('mClass').textContent = data.classification;
+
+      // Confidence
+      const confs = data.results.map(r => r.confidence).filter(c => c > 0);
+      const avgConf = confs.length ? (confs.reduce((a,b)=>a+b,0)/confs.length*100).toFixed(0)+'%' : '—';
+      document.getElementById('mConf').textContent = avgConf;
+
+      // Latency in stats bar
+      document.getElementById('s-latency').textContent = data.analysis_ms + ' ms';
+
+      // Summary
+      const allIndicators = data.results.flatMap(r => r.indicators);
+      const highCount = allIndicators.filter(i => i.severity === 'high' || i.severity === 'critical').length;
+      const summaryCard = document.getElementById('summaryCard');
+      const summaryText = document.getElementById('summaryText');
+      if (allIndicators.length > 0) {
+        summaryCard.style.display = 'block';
+        if (data.classification === 'Dangerous') {
+          summaryText.textContent = `تم اكتشاف ${highCount} مؤشر خطير/حرج من أصل ${allIndicators.length}. النص يحتوي على أنماط احتيالية قوية (انتحال جهة، طلب بيانات حساسة، ضغط زمني). ينصح بعدم النقر على أي روابط أو إدخال أي بيانات.`;
+        } else if (data.classification === 'Suspicious') {
+          summaryText.textContent = `تم اكتشاف ${allIndicators.length} مؤشر(ات) مشبوهة. هناك عناصر تستدعي الحذر (انتحال محتمل، طلب بيانات، ضغط). ننصح بالتحقق من المصدر الرسمي.`;
+        } else {
+          summaryText.textContent = `تم اكتشاف ${allIndicators.length} مؤشر(ات) فقط ولا تشير إلى خطر واضح. يبقى الحذر مطلوباً دائماً.`;
+        }
+      } else {
+        summaryCard.style.display = 'none';
+      }
+
+      // Indicators list
+      const list = document.getElementById('indicatorsList');
+      if (allIndicators.length === 0) {
+        list.innerHTML = '<div class="empty-state">✅ لا توجد مؤشرات مشبوهة — النص يبدو طبيعياً</div>';
+      } else {
+        list.innerHTML = allIndicators.map(ind => `
+          <div class="indicator-item">
+            <div class="sev-dot ${sevClass(ind.severity)}"></div>
+            <div class="ind-body">
+              <div class="ind-name">
+                <span class="ind-sev-label ${labelClass(ind.severity)}">${sevAr(ind.severity)}</span>
+                ${ind.name}
+              </div>
+              <div class="ind-desc">${ind.explanation}</div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Scroll to results
+      document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    } catch (err) {
+      alert('خطأ في التحليل: ' + err.message);
+    } finally {
+      btn.disabled = false;
+      spinner.style.display = 'none';
+      btnLabel.textContent = '🔍 تحليل فوري';
+    }
+  }
+
+  // Live clock
+  setInterval(() => {
+    const now = new Date();
+    const str = now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    document.getElementById('s-time').textContent = str;
+  }, 1000);
+
+  // Poll stats
+  async function pollStats() {
+    try {
+      const r = await fetch('/api/stats');
+      const d = await r.json();
+      document.getElementById('s-analyses').textContent = d.analyses;
+      document.getElementById('s-threats').textContent = d.threats;
+    } catch(e) {}
+  }
+  pollStats();
+  setInterval(pollStats, 5000);
+</script>
+</body>
+</html>
